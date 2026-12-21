@@ -49,7 +49,8 @@ gh label list -R <owner>/<repo> --search agent:                  # the labels ex
 - **No** (either fails): Maker is not set up there. Read
   [references/setup.md](references/setup.md) and walk the person through it; most steps are
   theirs (enabling the account with Inversed, installing the App, a pull request for the
-  settings).
+  settings). The labels come from [scripts/create-labels.sh](scripts/create-labels.sh)
+  (`scripts/create-labels.sh <owner>/<repo>`, with the person's agreement).
 - **Yes:** read that `.maker/run.json` (it must say `"runner": true`): `setup` installs what the
   run needs, `check` is the acceptance test the engine runs as evidence, and `allowedTools`
   (when set) narrows what the engine may run. Also read the repository's `AGENTS.md`, which may
