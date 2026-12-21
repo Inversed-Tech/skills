@@ -13,12 +13,13 @@ Inversed before you start, since your account must be enabled first (step 1).
 Run these, with `OWNER/REPO` your repository:
 
 ```bash
-gh api repos/OWNER/REPO/contents/.maker/run.json -q .path   # prints .maker/run.json
-gh label list -R OWNER/REPO --search agent:build             # lists agent:build (and agent:building, agent:built)
+gh api repos/OWNER/REPO/contents/.maker/run.json -q .path   # prints .maker/run.json, or fails (404)
+gh api repos/OWNER/REPO/labels/agent:build -q .name          # prints agent:build, or fails (404)
 ```
 
-If both answer, Maker is set up on the repository; the last check is a run (step 8). If either
-fails, follow the steps below. Steps 1 and 2 are once per account (an organization or a user);
+If both print, Maker is set up on the repository. Whether the account is enabled (step 1) and
+the App installed (step 2) cannot be seen from outside: a run tells (step 8). If either fails,
+follow the steps below. Steps 1 and 2 are once per account (an organization or a user);
 the rest are once per repository.
 
 ## What you need
@@ -26,7 +27,7 @@ the rest are once per repository.
 - A GitHub repository, in an organization or a personal account, where you are an admin.
 - A Claude credential for the agent: a Claude subscription token or an Anthropic API key.
 - An OpenAI API key for the reviewer, which is always the other vendor's model. Without it,
-  runs still work but their review fails.
+  set `"review": {"enabled": false}` in step 4, or every run reports a failed review.
 - The `gh` CLI, signed in, for the commands below.
 
 ## Steps
@@ -50,8 +51,9 @@ vendor and send the new one.
 
 ### 2. Install the GitHub App
 
-Install the `inversed-maker` App on the account and choose the repositories it may work on:
-https://github.com/apps/inversed-maker. It reads and writes contents, issues and pull requests.
+Install the `inversed-maker` App on the account and choose the repositories it may work on,
+from the link Inversed sends you once step 1 is done. It reads and writes contents, issues and
+pull requests, and reads checks, commit statuses and organization members.
 Every run mints short-lived tokens from it, limited per step to what that step needs; no
 personal token is used.
 
@@ -62,8 +64,9 @@ Maker is driven by labels. Create them with the skill's script,
 descriptions and colors:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Inversed-Tech/skills/main/skills/inversed-maker/scripts/create-labels.sh \
-  | bash -s OWNER/REPO
+curl -fsSLO https://raw.githubusercontent.com/Inversed-Tech/skills/main/skills/inversed-maker/scripts/create-labels.sh
+less create-labels.sh            # read it first: it only runs `gh label create`
+bash create-labels.sh OWNER/REPO
 ```
 
 Or, from a copy of the skill (step 7): `.claude/skills/inversed-maker/scripts/create-labels.sh OWNER/REPO`.
@@ -96,10 +99,10 @@ Optional keys:
 | `budgetUsd`, `maxTurns` | $5 and 100 turns a run | the agent's limits per run (at most $10 and 200) |
 | `review.enabled` | `true` | `false` opens pull requests without a review; `agent:review` still works |
 | `review.rounds` | 2 | automatic follow-up runs when the reviewer asks for changes (0 to 5) |
-| `review.budgetUsd`, `review.maxTurns` | $2 and 40 turns a review | the reviewer's limits |
+| `review.budgetUsd`, `review.maxTurns` | $2 and 40 turns a review | the reviewer's limits (at most $3 and 200) |
 | `maxRunning` | 5 | runs in progress at once (at most 10); the rest wait as `agent:queued` |
-| `memoryMb`, `cpus` | 2048, 1 | the sandbox's machine, for a heavier check |
-| `allowedTools` | every tool | narrows what the agent may run; the sandbox is the boundary, so this is rarely needed |
+| `memoryMb`, `cpus` | 2048, 1 | the sandbox's machine, for a heavier check: memory a multiple of 256 up to 8192, CPUs 1, 2 or 4 |
+| `allowedTools` | file tools and every shell command | narrows what the agent may run; the sandbox is the boundary, so this is rarely needed |
 | `trustedApps` | none | bot logins (`name[bot]`) whose `@inversed-maker` comments may start runs |
 
 Fit `setup` and `check` to the sandbox:
@@ -121,7 +124,9 @@ deeper docs rather than repeating them.
 
 ### 6. Protect the default branch
 
-Add a ruleset on the default branch that requires a pull request and blocks force pushes. Maker
+Add a ruleset that targets only the default branch, requires a pull request and blocks force
+pushes. Maker creates and pushes `maker/*` branches and a `maker-state` branch for its records,
+so do not restrict branch creation elsewhere. Maker
 pushes only to its own `maker/*` branches and never merges; to make that a hard boundary,
 require one approving review, which the App cannot give itself.
 
@@ -143,8 +148,10 @@ gh issue edit N -R OWNER/REPO --add-label agent:build
 
 Within a minute Maker labels it `agent:building` and comments with a link to the run's record.
 A few minutes later the issue is `agent:built` with a pull request, reviewed, or Maker replied
-with a question; `agent:blocked` comes with the reason. Nothing at all within a few minutes
-means step 1 or 2 is missing.
+with a question; `agent:blocked` comes with the reason, for example a `.maker/run.json` that does
+not parse (an unknown key, a wrong type), quoted in the comment. Nothing at all within a few
+minutes means step 1 or 2 is missing, or `.maker/run.json` (with `"runner": true`) is not on the
+default branch yet.
 
 ## Using it
 
@@ -193,10 +200,12 @@ following a run and reviewing its pull request.
 
 The model usage is billed to your credentials. A small issue takes a few minutes and, on API
 keys, typically $0.20 to $2 for the agent and less for the review; the limits per run and per
-review are in `.maker/run.json`. With a Claude subscription token, the agent's usage counts
+review are in `.maker/run.json`. When the reviewer asks for changes, up to `review.rounds` (2)
+follow-up runs start, each reviewed again: on the defaults, one issue costs at most about
+3 × ($5 + $2). With a Claude subscription token, the agent's usage counts
 against your plan's limits instead.
 
 ## Removing it
 
-Uninstall the App (or remove the repository from it), and delete `.maker/` and the `agent:*`
-labels. Ask Inversed to remove your account's credentials.
+Uninstall the App (or remove the repository from it), delete `.maker/`, the `agent:*` labels,
+and the `maker-state` and `maker/*` branches. Ask Inversed to remove your account's credentials.

@@ -1,13 +1,14 @@
 ---
 name: inversed-maker
-description: Hand work to inversed-maker, Inversed's code factory, which turns a GitHub issue into a pull request on the agent runner (Restate and Runner). Covers writing an issue the factory can do, starting a run (the agent:build label, @inversed-maker comments), following it, and reviewing its pull request. Use when a person asks to send an issue or pull request to the factory or "the maker", to label something agent:build, or asks about agent:* labels, maker/* branches or spin-loop issues, or to install or set up Maker on a repository. Not for runs of the factory itself. If your task came from .local/prompt.md, you are the factory's engine and this skill does not apply.
-version: 1.4.0
+description: Hand work to inversed-maker, Inversed's code factory, which turns a GitHub issue into a pull request on the agent runner (Inversed's sandboxes). Covers writing an issue the factory can do, starting a run (the agent:build label, @inversed-maker comments), following it, and reviewing its pull request. Use when a person asks to send an issue or pull request to the factory or "the maker", to label something agent:build, or asks about agent:* labels, maker/* branches or spin-loop issues, or to install or set up Maker on a repository. Not for runs of the factory itself. If your task came from .local/prompt.md, you are the factory's engine and this skill does not apply.
+version: 1.5.0
 ---
 
 # Using inversed-maker, the code factory
 
 Published at https://github.com/Inversed-Tech/skills (`skills/inversed-maker/`). A copy in a
-repository is replaced on update: change the source, not the copy.
+repository is replaced on update: report changes in that repository's issues rather than editing
+the copy.
 
 ## First: are you the factory's engine?
 
@@ -25,8 +26,8 @@ anything. Your only way to reply is `.local/comment.md`, as the prompt says.
 ## What the factory does
 
 A person marks an issue (or a pull request) for the factory, with a label or an
-`@inversed-maker` comment. The GitHub App's webhook brings that event to the agent runner
-(Restate, with sandboxes on Runner), which runs Claude Code on a branch `maker/<issue>-<slug>`,
+`@inversed-maker` comment. The GitHub App's webhook brings that event to Maker, which runs
+Claude Code in an isolated sandbox on a branch `maker/<issue>-<slug>`,
 commits as `inversed-maker[bot]`, has the other vendor's model review the change (unless the
 repository turns reviews off), and opens a
 pull request: "Closes #N", a two-line summary and a link to the run's record (its proof of
@@ -43,7 +44,7 @@ Before using it on a repository, check:
 
 ```bash
 gh api repos/<owner>/<repo>/contents/.maker/run.json -q .path   # the run settings exist
-gh label list -R <owner>/<repo> --search agent:                  # the labels exist
+gh api repos/<owner>/<repo>/labels/agent:build -q .name          # the labels exist
 ```
 
 - **No** (either fails): Maker is not set up there. Read
@@ -96,8 +97,7 @@ start one. Then use one of these:
 | Have it make a pull request mergeable | `gh pr edit P -R <repo> --add-label agent:build`, with nothing written. It fixes failing checks and addresses open review comments; it does not merge the base in yet. |
 | Have the other vendor's model review a pull request from this repository (not a fork's) | `gh pr edit P -R <repo> --add-label agent:review` |
 
-Starting a run without a label or comment (whatever the blockers and the cap) is an operator's
-job (Inversed's).
+Starting a run without a label or comment (whatever the blockers and the cap) is Inversed's job.
 
 How comments and runs are handled:
 
@@ -123,9 +123,8 @@ blockers are closed as completed, which means their pull requests are merged. So
    `gh api -X POST repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by -F issue_id=<id>`,
    where `<id>` is the blocker's `gh api repos/<owner>/<repo>/issues/<m> -q .id` (not its
    number).
-3. With the person's agreement, label the sub-issues `agent:build`, not the parent. (From a
-   checkout of inversed-maker, `scripts/enqueue.sh <owner/repo> <parent>` does it, skipping any
-   sub-issue that already has an `agent:*` label; `--dry-run` lists them.)
+3. With the person's agreement, label the sub-issues `agent:build`, not the parent, skipping any
+   that already has an `agent:*` label.
 
 An issue with an open blocker gets `agent:queued` and a comment naming its blockers; the factory
 labels it `agent:build` once they are closed. A blocker closed as not planned or as a
@@ -139,8 +138,7 @@ progress at once per repository, or `maxRunning` in its `.maker/run.json`; the r
 1. On pick-up, the factory adds `agent:building`, then removes `agent:build`, and comments with
    a link to the run's record, which holds the proof of work once the run ends. There is no
    Actions run to watch: follow it by its labels (`agent:building`, then `agent:built`
-   or `agent:blocked`) and by the comments on the issue or pull request. An operator can also
-   ask the runner for an item's last runs and reviews (its `status`).
+   or `agent:blocked`) and by the comments on the issue or pull request.
    A run started from a pull request (a review round, a comment, `agent:build` on it) labels
    the pull request `agent:building` too, so you can watch either.
 2. When the run ends, the issue and its pull request get one of two labels:
@@ -181,11 +179,12 @@ The rules:
 
 ## Spin-loop issues
 
-Some repositories run the spin-loop, a scheduled unattended scan that files findings as
-issues labelled `spin-loop`. They never arrive with `agent:build`. Another vendor's model
+Some repositories run the spin-loop, a scheduled unattended scan, set up by Inversed on request,
+that files findings as issues labelled `spin-loop`. They never arrive with `agent:build`. Another vendor's model
 then triages each one (up to 10 a tick) read-only and comments its verdict, its reason and
 what it checked, and acts on it: `fix` (label `triage:fix`) adds `agent:build`, so the factory
-takes it; `skip` (`triage:skip`) closes it as not planned; `unsure` (`triage:unsure`) leaves it
+takes it; `minor` (`triage:minor`, real but not worth a change) and `skip` (`triage:skip`) close
+it as not planned; `unsure` (`triage:unsure`) leaves it
 open for a person. To help with an `unsure` one, or one not yet triaged, check the finding against the
 code, then either:
 
@@ -198,7 +197,7 @@ verdict's run opens.
 
 ## The loop's digest
 
-A repository may have `.maker/loop/`: a prompt and a run command with which an agent reads the
+Some of Inversed's repositories have `.maker/loop/`: a prompt and a run command with which an agent reads the
 recent history and writes a digest for the product owner and the main developer, in a pinned
 issue titled "Loop digest". It is run by hand and is the repository's own, so it differs from
 one to the next: if the folder exists, read its `README.md` before running or changing it.

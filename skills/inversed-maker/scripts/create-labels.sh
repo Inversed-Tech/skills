@@ -19,8 +19,8 @@ agent:blocked|b60205|Outcome: the factory could not finish; a person decides
 agent:changes-requested|e99695|Outcome: the factory's reviewer asked for changes
 agent:no-blockers|c2e0c6|Outcome: the factory's reviewer found nothing blocking
 agent:approved|0e8a16|A person approved this for merge; never set by the factory
-engine:codex|bfd4f2|Run this issue with Codex
-engine:claude|bfd4f2|Run this issue with Claude Code
+engine:codex|bfd4f2|Reserved: run this issue with Codex (ignored for now)
+engine:claude|bfd4f2|Reserved: run this issue with Claude Code (ignored for now)
 dependencies|d4c5f9|The branch changes dependency files; needs a second approval
 triage:fix|c2e0c6|Triage found this spin-loop finding real and worth fixing; agent:build added
 triage:minor|f9d0c4|Triage found this spin-loop finding real but minor; closed as not planned
