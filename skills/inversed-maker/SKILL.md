@@ -1,7 +1,7 @@
 ---
 name: inversed-maker
 description: Hand work to inversed-maker, Inversed's code factory, which turns a GitHub issue into a pull request on the agent runner (Inversed's sandboxes). Covers writing an issue the factory can do, starting a run (the agent:build label, @inversed-maker comments), following it, and reviewing its pull request. Use when a person asks to send an issue or pull request to the factory or "the maker", to label something agent:build, or asks about agent:* labels, maker/* branches or spin-loop issues, or to install or set up Maker on a repository. Not for runs of the factory itself. If your task came from .local/prompt.md, you are the factory's engine and this skill does not apply.
-version: 1.5.0
+version: 1.5.1
 ---
 
 # Using inversed-maker, the code factory

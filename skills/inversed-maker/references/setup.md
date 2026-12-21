@@ -51,8 +51,9 @@ vendor and send the new one.
 
 ### 2. Install the GitHub App
 
-Install the `inversed-maker` App on the account and choose the repositories it may work on,
-from the link Inversed sends you once step 1 is done. It reads and writes contents, issues and
+Install the `inversed-maker` App on the account and choose the repositories it may work on:
+https://github.com/apps/inversed-maker, Install. Until step 1 is done, Maker ignores the
+account's events. It reads and writes contents, issues and
 pull requests, and reads checks, commit statuses and organization members.
 Every run mints short-lived tokens from it, limited per step to what that step needs; no
 personal token is used.
@@ -69,7 +70,7 @@ less create-labels.sh            # read it first: it only runs `gh label create`
 bash create-labels.sh OWNER/REPO
 ```
 
-Or, from a copy of the skill (step 7): `.claude/skills/inversed-maker/scripts/create-labels.sh OWNER/REPO`.
+Or, from an installed copy of the skill (step 7): `.claude/skills/inversed-maker/scripts/create-labels.sh OWNER/REPO`.
 
 ### 4. Add `.maker/run.json`
 
@@ -133,9 +134,16 @@ require one approving review, which the App cannot give itself.
 ### 7. Add the skill (optional)
 
 So that the coding agents your team uses (Claude Code, and others that read `.claude/skills`)
-know how to hand work to Maker, copy `skills/inversed-maker/` from
-https://github.com/Inversed-Tech/skills into the repository as `.claude/skills/inversed-maker/`
-and commit it. Copy it again to update it; its `version` shows how far behind a copy is.
+know how to hand work to Maker, install this skill in the repository and commit it, for example
+for Claude Code and Codex:
+
+```bash
+npx skills add Inversed-Tech/skills --skill inversed-maker -a claude-code -a codex -y --copy
+```
+
+The Claude Code plugin (`/plugin install inversed --marketplace Inversed-Tech/skills`) and the
+other ways are in https://github.com/Inversed-Tech/skills#install. Its `version` shows how far
+behind a copy is.
 
 ### 8. Try it
 

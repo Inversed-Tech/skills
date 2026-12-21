@@ -1,0 +1,22 @@
+{
+  "name": "inversed",
+  "owner": {
+    "name": "Inversed",
+    "url": "https://github.com/Inversed-Tech"
+  },
+  "description": "Skills to install and use Inversed's products",
+  "plugins": [
+    {
+      "name": "inversed",
+      "source": "./",
+      "description": "Inversed's skills: inversed-maker hands GitHub issues to Maker, Inversed's code factory, and sets Maker up on a repository",
+      "version": "1.5.1",
+      "category": "development",
+      "tags": [
+        "github",
+        "code-factory",
+        "pull-requests"
+      ]
+    }
+  ]
+}
