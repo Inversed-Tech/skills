@@ -10,7 +10,7 @@
       "name": "inversed",
       "source": "./",
       "description": "Inversed's skills: inversed-maker hands GitHub issues to Maker, Inversed's code factory, and sets Maker up on a repository",
-      "version": "1.5.1",
+      "version": "1.6.0",
       "category": "development",
       "tags": [
         "github",

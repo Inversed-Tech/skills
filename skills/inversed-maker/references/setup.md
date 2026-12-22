@@ -99,6 +99,7 @@ Optional keys:
 |---|---|---|
 | `budgetUsd`, `maxTurns` | $5 and 100 turns a run | the agent's limits per run (at most $10 and 200) |
 | `review.enabled` | `true` | `false` opens pull requests without a review; `agent:review` still works |
+| `review.auto` | `false` | `true` asks for a review (`agent:review`) of each pull request a person opens as ready, or marks ready; not on later pushes, nor for forks. Add the key, even as `false`, only once Inversed confirms that the deployed Maker has it: an older version refuses the file and blocks the repository's runs |
 | `review.rounds` | 2 | automatic follow-up runs when the reviewer asks for changes (0 to 5) |
 | `review.budgetUsd`, `review.maxTurns` | $2 and 40 turns a review | the reviewer's limits (at most $3 and 200) |
 | `maxRunning` | 5 | runs in progress at once (at most 10); the rest wait as `agent:queued` |
