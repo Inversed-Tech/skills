@@ -1,7 +1,7 @@
 ---
 name: inversed-maker
 description: Hand work to inversed-maker, Inversed's code factory, which turns a GitHub issue into a pull request on the agent runner (Inversed's sandboxes). Covers writing an issue the factory can do, starting a run (the agent:build label, @inversed-maker comments), following it, and reviewing its pull request. Use when a person asks to send an issue or pull request to the factory or "the maker", to label something agent:build, or asks about agent:* labels, maker/* branches or spin-loop issues, or to install or set up Maker on a repository. Not for runs of the factory itself. If your task came from .local/prompt.md, you are the factory's engine and this skill does not apply.
-version: 1.5.1
+version: 1.6.0
 ---
 
 # Using inversed-maker, the code factory
@@ -95,7 +95,7 @@ start one. Then use one of these:
 | Run again on the issue's branch, with instructions | `gh issue comment N -R <repo> --body "@inversed-maker <what to do>"` |
 | Have it address feedback on its pull request | `gh pr comment P -R <repo> --body "@inversed-maker <what to change>"`, or a review whose text starts with `@inversed-maker` |
 | Have it make a pull request mergeable | `gh pr edit P -R <repo> --add-label agent:build`, with nothing written. It fixes failing checks and addresses open review comments; it does not merge the base in yet. |
-| Have the other vendor's model review a pull request from this repository (not a fork's) | `gh pr edit P -R <repo> --add-label agent:review` |
+| Have the other vendor's model review a pull request from this repository (not a fork's) | `gh pr edit P -R <repo> --add-label agent:review` (the factory adds it itself where `.maker/run.json` has `review.auto`; see below) |
 
 Starting a run without a label or comment (whatever the blockers and the cap) is Inversed's job.
 
@@ -109,6 +109,10 @@ How comments and runs are handled:
   after it, each comment its own run, so put all your feedback in one comment.
 - The factory also works on pull requests that people wrote, if their branch is in this
   repository and is not the default branch.
+- With `"review": {"auto": true}` in the repository's `.maker/run.json` (off by default), the
+  factory adds `agent:review` itself when a person's pull request is opened ready for review or a
+  draft is marked ready. Do not add the label then. A push asks for no new review: add the label
+  for that. Drafts, forks' pull requests and the factory's own (branches `maker/<issue>-*`) are left out.
 - Every run uses Claude Code for now; `engine:codex` is ignored. A comment
   from an App starts a run only if the App is in `trustedApps` of the repository's
   `.maker/run.json`.
