@@ -1,7 +1,7 @@
 ---
 name: inversed-maker
 description: Hand work to inversed-maker, Inversed's code factory, which turns a GitHub issue into a pull request on the agent runner (Inversed's sandboxes). Covers writing an issue the factory can do, starting a run (the agent:build label, @inversed-maker comments), following it, and reviewing its pull request. Use when a person asks to send an issue or pull request to the factory or "the maker", to label something agent:build, or asks about agent:* labels, maker/* branches or spin-loop issues, or to install or set up Maker on a repository. Not for runs of the factory itself. If your task came from .local/prompt.md, you are the factory's engine and this skill does not apply.
-version: 1.6.0
+version: 1.7.0
 ---
 
 # Using inversed-maker, the code factory
@@ -113,6 +113,14 @@ How comments and runs are handled:
   factory adds `agent:review` itself when a person's pull request is opened ready for review or a
   draft is marked ready. Do not add the label then. A push asks for no new review: add the label
   for that. Drafts, forks' pull requests and the factory's own (branches `maker/<issue>-*`) are left out.
+- With `"review": {"autoFix": true}` (off by default), a review asked for with `agent:review`, by a
+  person or by `review.auto`, that asks for changes starts a run that makes them: the factory adds
+  `agent:build` itself. **So the factory may push commits to a person's branch after a review:**
+  pull before you go on working there. To opt a pull request out, a person adds the label
+  `agent:no-fix` to it, best before the review ends. That also stops the follow-up rounds of a
+  factory run's own review, but not a run already going or one a person asks for. Without the
+  label, it stops after `review.rounds` (2 by default) automatic runs on the pull
+  request, those of the factory's own runs counted too, with a comment that a person decides.
 - Every run uses Claude Code for now; `engine:codex` is ignored. A comment
   from an App starts a run only if the App is in `trustedApps` of the repository's
   `.maker/run.json`.
@@ -174,6 +182,7 @@ or `agent:reviewing` for hours is likely stuck: tell Inversed.
 
 The rules:
 
+- `agent:no-fix` is a person's opt-out, not a state: add or remove it only when they ask.
 - Never add `agent:approved`, and never merge on the person's behalf unless they ask:
   review and merge are a person's job.
 - Do not push to a `maker/*` branch, or change the `agent:*` labels by hand, while the item

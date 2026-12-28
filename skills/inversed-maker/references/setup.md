@@ -100,7 +100,8 @@ Optional keys:
 | `budgetUsd`, `maxTurns` | $5 and 100 turns a run | the agent's limits per run (at most $10 and 200) |
 | `review.enabled` | `true` | `false` opens pull requests without a review; `agent:review` still works |
 | `review.auto` | `false` | `true` asks for a review (`agent:review`) of each pull request a person opens as ready, or marks ready; not on later pushes, nor for forks. Add the key, even as `false`, only once Inversed confirms that the deployed Maker has it: an older version refuses the file and blocks the repository's runs |
-| `review.rounds` | 2 | automatic follow-up runs when the reviewer asks for changes (0 to 5) |
+| `review.autoFix` | `false` | `true`: when a review asked for with `agent:review` (by a person or by `review.auto`) asks for changes, Maker starts a run that makes them, up to `review.rounds`. **Maker then pushes commits to the pull request's branch, a person's included.** The label `agent:no-fix` opts a pull request out; forks are never touched. Add the key, even as `false`, only once Inversed confirms that the deployed Maker has it, as for `review.auto` |
+| `review.rounds` | 2 | automatic follow-up runs on a pull request when the reviewer asks for changes (0 to 5); none with the label `agent:no-fix` |
 | `review.budgetUsd`, `review.maxTurns` | $2 and 40 turns a review | the reviewer's limits (at most $3 and 200) |
 | `maxRunning` | 5 | runs in progress at once (at most 10); the rest wait as `agent:queued` |
 | `memoryMb`, `cpus` | 2048, 1 | the sandbox's machine, for a heavier check: memory a multiple of 256 up to 8192, CPUs 1, 2 or 4 |
@@ -129,7 +130,8 @@ deeper docs rather than repeating them.
 Add a ruleset that targets only the default branch, requires a pull request and blocks force
 pushes. Maker creates and pushes `maker/*` branches and a `maker-state` branch for its records,
 so do not restrict branch creation elsewhere. Maker
-pushes only to its own `maker/*` branches and never merges; to make that a hard boundary,
+pushes only to its own `maker/*` branches, and to a pull request's own branch when a run is asked
+for there (by a person, or by `review.autoFix`), and never merges; to make that a hard boundary,
 require one approving review, which the App cannot give itself.
 
 ### 7. Add the skill (optional)
@@ -179,6 +181,7 @@ following a run and reviewing its pull request.
 | `agent:blocked` | outcome | Maker could not finish; a person decides |
 | `agent:changes-requested` | outcome | The reviewer asked for changes |
 | `agent:no-blockers` | outcome | The reviewer found nothing blocking |
+| `agent:no-fix` | | A person's: no review starts a run on this pull request (`review.autoFix`, follow-up rounds) |
 | `agent:approved` | | A person's; Maker never sets it |
 
 ## What Maker never does

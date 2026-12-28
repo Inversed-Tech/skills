@@ -18,6 +18,7 @@ agent:built|fbca04|Outcome: the run ended; its work awaits a person
 agent:blocked|b60205|Outcome: the factory could not finish; a person decides
 agent:changes-requested|e99695|Outcome: the factory's reviewer asked for changes
 agent:no-blockers|c2e0c6|Outcome: the factory's reviewer found nothing blocking
+agent:no-fix|d4c5f9|Set by people: no review starts a fix run on this pull request
 agent:approved|0e8a16|A person approved this for merge; never set by the factory
 engine:codex|bfd4f2|Reserved: run this issue with Codex (ignored for now)
 engine:claude|bfd4f2|Reserved: run this issue with Claude Code (ignored for now)
